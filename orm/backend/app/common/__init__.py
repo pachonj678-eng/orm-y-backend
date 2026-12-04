@@ -4,9 +4,15 @@ from flask import Blueprint, jsonify
 from werkzeug.exceptions import HTTPException
 
 class Config:
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "mysql+pymysql://root:@localhost/db_products"
+    SQLALCHEMY_DATABASE_URI = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("MYSQL_URL")
+        or "mysql+pymysql://root:@localhost/db_products"
     )
+    if SQLALCHEMY_DATABASE_URI.startswith("mysql://"):
+        SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace(
+            "mysql://", "mysql+pymysql://", 1
+        )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SWAGGER = {
         'title': 'API de Productos - SENA ADSO',

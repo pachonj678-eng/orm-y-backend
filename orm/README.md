@@ -53,6 +53,17 @@ El workflow `.github/workflows/deploy-pages.yml` compila y publica el frontend a
 
 GitHub Pages aloja archivos estáticos, no ejecuta Flask ni MySQL. Para habilitar el CRUD en el sitio publicado, despliega también el backend en un servicio accesible por HTTPS y agrega en GitHub, en **Settings → Secrets and variables → Actions → Variables**, una variable `VITE_API_URL` con la URL base pública de la API. El workflow la incorporará durante la compilación. Si no está configurada, el sitio informa que falta el backend; no se publican la base SQLite local ni sus datos de muestra.
 
+## Desplegar la API y MySQL en Railway
+
+1. En Railway, crea un proyecto y agrega un servicio **MySQL**.
+2. Agrega un servicio desde el repositorio `pachonj678-eng/orm-y-backend`. En sus ajustes establece **Root Directory** como `/orm/backend`; Railway detectará el `Dockerfile` de esa carpeta.
+3. En las variables del servicio de la API, crea `DATABASE_URL` con la referencia al servicio MySQL: `${{ MySQL.MYSQL_URL }}`. Si el servicio de base de datos tiene otro nombre, úsalo en la referencia.
+4. Despliega y, en los ajustes de Networking del servicio de la API, genera un dominio público. La API debe responder en `https://<dominio>/`.
+5. En GitHub, abre **Settings → Secrets and variables → Actions → Variables** y agrega `VITE_API_URL` con ese dominio HTTPS, sin una barra final.
+6. Ejecuta de nuevo **Deploy frontend to GitHub Pages** para compilar el frontend con la URL del backend.
+
+El backend crea las tablas al iniciar. La nueva base de datos de Railway empieza vacía; los registros que se crearon en la SQLite local no se copian automáticamente.
+
 ## Pruebas del backend
 
 Desde `orm/backend`, ejecuta:
