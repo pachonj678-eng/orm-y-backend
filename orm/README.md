@@ -47,6 +47,12 @@ Abre la URL que muestra Vite (normalmente `http://localhost:5173`). Si la API es
 
 Para generar la versión de producción, ejecuta `npm run build`; los archivos se generan en `orm/frontend/dist`.
 
+## Publicar en GitHub Pages
+
+El workflow `.github/workflows/deploy-pages.yml` compila y publica el frontend al hacer push a `main`. El sitio queda en `https://pachonj678-eng.github.io/orm-y-backend/`.
+
+GitHub Pages aloja archivos estáticos, no ejecuta Flask ni MySQL. Para habilitar el CRUD en el sitio publicado, despliega también el backend en un servicio accesible por HTTPS y agrega en GitHub, en **Settings → Secrets and variables → Actions → Variables**, una variable `VITE_API_URL` con la URL base pública de la API. El workflow la incorporará durante la compilación. Si no está configurada, el sitio informa que falta el backend; no se publican la base SQLite local ni sus datos de muestra.
+
 ## Pruebas del backend
 
 Desde `orm/backend`, ejecuta:

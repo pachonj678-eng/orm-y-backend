@@ -1,7 +1,10 @@
 <script>
   import { onMount } from "svelte";
 
-  const apiUrl = (import.meta.env.VITE_API_URL || "http://127.0.0.1:5000").replace(/\/$/, "");
+  const apiUrl = (
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.DEV ? "http://127.0.0.1:5000" : "")
+  ).replace(/\/$/, "");
   const resources = {
     categorias: {
       label: "Categorías",
@@ -85,6 +88,10 @@
   }
 
   async function apiRequest(path, options = {}) {
+    if (!apiUrl) {
+      throw new Error("La interfaz está publicada, pero falta configurar VITE_API_URL con la URL pública del backend Flask para usar el CRUD.");
+    }
+
     let response;
     try {
       response = await fetch(`${apiUrl}${path}`, options);
@@ -113,6 +120,11 @@
 
   async function loadData() {
     loading = true;
+    if (!apiUrl) {
+      showMessage("La interfaz está publicada, pero falta configurar VITE_API_URL con la URL pública del backend Flask para usar el CRUD.", "error");
+      loading = false;
+      return;
+    }
     try {
       const [categorias, productos, entradas] = await Promise.all([
         apiRequest("/categorias"),
@@ -229,7 +241,7 @@
       <span class="brand-mark">I</span>
       <span>Inventario<span class="brand-subtitle">Panel de administración</span></span>
     </a>
-    <span class="api-status"><span class="status-dot"></span> API REST · localhost:5000</span>
+    <span class="api-status"><span class="status-dot"></span> {apiUrl ? "API REST conectada por configuración" : "Backend no configurado"}</span>
   </header>
 
   <main>
