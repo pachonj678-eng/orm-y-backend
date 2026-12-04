@@ -1,25 +1,31 @@
+import os
+import logging
 from flask import Blueprint, jsonify
-from flask_sqlalchemy import SQLAlchemy
+from werkzeug.exceptions import HTTPException
 
-# Configuración de la base de datos y Swagger
 class Config:
-    SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://root:@localhost/db_products'
+    SQLALCHEMY_DATABASE_URI = os.getenv(
+        "DATABASE_URL", "mysql+pymysql://root:@localhost/db_products"
+    )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SWAGGER = {
         'title': 'API de Productos - SENA ADSO',
         'uiversion': 3
     }
 
-# Instancia de SQLAlchemy
-db = SQLAlchemy()
-
-# Blueprint centralizado para manejo de errores
 error_bp = Blueprint('error_bp', __name__)
 
-@error_bp.app_errorhandler(404)
-def not_found(error):
-    return jsonify({"error": "Recurso no encontrado"}), 404
+@error_bp.app_errorhandler(HTTPException)
+def http_error(error):
+    return jsonify({
+        "error": error.name,
+        "mensaje": error.description
+    }), error.code
 
 @error_bp.app_errorhandler(500)
 def internal_error(error):
-    return jsonify({"error": "Error interno del servidor"}), 500
+    logging.getLogger(__name__).exception("Error interno de la API", exc_info=error)
+    return jsonify({
+        "error": "Error interno del servidor",
+        "mensaje": "Ocurrió un error inesperado."
+    }), 500

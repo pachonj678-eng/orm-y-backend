@@ -5,31 +5,32 @@ from app.models import db
 from app.common import error_bp, Config
 from app.controller import productos_bp, categoria_bp, entrada_bp
 
-# Crear aplicación
-app = Flask(__name__)
 
-# Configuración
-app.config.from_object(Config)
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_object(Config)
+    if config:
+        app.config.update(config)
 
-# Inicializar extensiones
-CORS(app)
-swagger = Swagger(app)
-db.init_app(app)
+    CORS(app)
+    Swagger(app)
+    db.init_app(app)
 
-# Crear tablas automáticamente en la base de datos
-with app.app_context():
-    db.create_all()
+    app.register_blueprint(error_bp)
+    app.register_blueprint(productos_bp)
+    app.register_blueprint(categoria_bp)
+    app.register_blueprint(entrada_bp)
 
-# Ruta raíz de prueba
-@app.route("/", methods=["GET"])
-def home():
-    return jsonify({"mensaje": "API funcionando correctamente"}), 200
+    @app.route("/", methods=["GET"])
+    def home():
+        return jsonify({"mensaje": "API funcionando correctamente"}), 200
 
-# Registrar blueprints (capa de controladores y errores)
-app.register_blueprint(error_bp)
-app.register_blueprint(productos_bp)
-app.register_blueprint(categoria_bp)
-app.register_blueprint(entrada_bp)
+    return app
+
+
+app = create_app()
 
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
     app.run(host="0.0.0.0", port=5000, debug=True)

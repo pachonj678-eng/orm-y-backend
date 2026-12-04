@@ -9,7 +9,7 @@ class Producto(db.Model):
     producto_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     nombre: Mapped[str] = mapped_column(String(150), nullable=False)
     descripcion: Mapped[str] = mapped_column(Text, nullable=True)
-    precio: Mapped[float] = mapped_column(DECIMAL(10, 2), nullable=True)
+    precio: Mapped[float] = mapped_column(DECIMAL(10, 2), nullable=False)
     stock_min: Mapped[int] = mapped_column(Integer, nullable=False)
     fecha_registro: Mapped[date] = mapped_column(Date, default=date.today)
     disponible: Mapped[bool] = mapped_column(Boolean, default=True)

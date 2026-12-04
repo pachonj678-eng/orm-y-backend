@@ -1,0 +1,72 @@
+# CRUD de inventario: Flask + SQLAlchemy y Svelte
+
+Aplicación para administrar categorías, productos y entradas de inventario. El frontend consume la API REST del backend y permite listar, crear, editar y eliminar cada tipo de registro.
+
+## Requisitos
+
+- Python 3.10 o posterior
+- Node.js 20 o posterior y npm
+- MySQL o MariaDB
+
+## Base de datos y backend
+
+1. Crea la base de datos:
+
+   ```sql
+   CREATE DATABASE db_products CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+2. Desde `orm/backend`, crea y activa un entorno virtual, instala dependencias e inicia la API:
+
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   py main.py
+   ```
+
+   La configuración predeterminada conecta con `root` sin contraseña en `localhost` y la base `db_products`. Para usar otros datos de conexión, define `DATABASE_URL`, por ejemplo:
+
+   ```powershell
+   $env:DATABASE_URL = "mysql+pymysql://usuario:clave@localhost/db_products"
+   ```
+
+   El backend crea las tablas al arrancar. La API queda disponible en `http://127.0.0.1:5000` y la documentación Swagger en `http://127.0.0.1:5000/apidocs/`.
+
+## Frontend Svelte
+
+En otra terminal, desde `orm/frontend`:
+
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Abre la URL que muestra Vite (normalmente `http://localhost:5173`). Si la API está en otra dirección, cambia `VITE_API_URL` en el archivo `.env` y reinicia Vite.
+
+Para generar la versión de producción, ejecuta `npm run build`; los archivos se generan en `orm/frontend/dist`.
+
+## Pruebas del backend
+
+Desde `orm/backend`, ejecuta:
+
+```powershell
+py -m unittest discover -s tests -v
+```
+
+Las pruebas usan SQLite en memoria y no requieren una instancia MySQL.
+
+## API disponible
+
+Todos los recursos tienen operaciones de listado, detalle, creación, actualización parcial (`PUT`) y eliminación:
+
+| Recurso | Colección | Detalle |
+| --- | --- | --- |
+| Categorías | `/categorias` | `/categorias/{id}` |
+| Productos | `/products` | `/products/{id}` |
+| Entradas | `/entradas` | `/entradas/{id}` |
+
+Las entradas se crean con `entra_producto_id`, `entra_cantidad`, `entra_factura`, `entra_stand` y `entra_ubicacion`; sus respuestas usan `producto_id`, `cantidad`, `factura`, `stand` y `ubicacion`. El producto requiere nombre, precio mayor que cero, stock mínimo entero no negativo y una categoría existente. Las entradas requieren producto existente y cantidad entera positiva. Los errores se devuelven en JSON; los conflictos al eliminar registros relacionados responden con HTTP 409.
+
+Las rutas para probar cada operación están documentadas en Swagger y se pueden ejecutar también desde Postman.
